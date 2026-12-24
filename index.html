@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מדד המחירים</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#14213d;--mute:#5d6b82;--line:#dfe4ec;--acc:#1f5fd6;--up:#c0362c;--down:#177a4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101725;--card:#182134;--ink:#e8edf6;--mute:#98a5bd;--line:#2a364f;--acc:#72a3ff;--up:#ff8a7e;--down:#5fd39a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101725;--card:#182134;--ink:#e8edf6;--mute:#98a5bd;--line:#2a364f;--acc:#72a3ff;--up:#ff8a7e;--down:#5fd39a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans Hebrew',system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:28px 16px 48px}
+h1{margin:0;font-size:2rem}h2{font-size:1.15rem;margin:36px 0 10px}
+p{margin:4px 0;color:var(--mute)}
+nav{display:flex;gap:6px;overflow-x:auto;margin:20px 0 12px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 8px;color:var(--mute);font:inherit;white-space:nowrap;cursor:pointer}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--acc);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px}
+details{border-top:1px solid var(--line)}details:first-child{border:0}
+summary{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{display:block;font-weight:500}small{color:var(--mute);font-size:.85rem}
+.price{font-size:1.4rem;font-weight:700;text-align:left}h3{font-size:.95rem;margin:12px 0 0}.chg{grid-column:1/-1;font-weight:700;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+svg{width:100%;height:30px;overflow:visible}
+polyline{fill:none;stroke:var(--acc);stroke-width:2;vector-effect:non-scaling-stroke}
+.more{padding:6px 14px 16px}.more svg{height:110px;margin:8px 0}
+.axis{display:flex;justify-content:space-between;direction:ltr}
+.calc{padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{flex:1;min-width:130px;font-size:.9rem;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+output{white-space:pre-line;flex-basis:100%;font-size:1.3rem;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>מדד המחירים</h1>
+<p><span id="st">טוען נתונים מהלמ״ס…</span><br><small>מדד המחירים לצרכן ותשומות הבנייה מתעדכנים מה־API של הלמ״ס. שאר הנתונים נכונים ל־24 בדצמבר 2026.</small></p>
+<h2>מה השתנה בשנה האחרונה</h2>
+<div class="box" id="list"></div>
+<h2 id="gt">המדד הכללי, נובמבר 2025 עד נובמבר 2026</h2>
+<div class="box more"><p id="pt" aria-live="polite">געו בגרף כדי לראות ערך של חודש</p>
+<small id="ax"></small>
+<svg id="g" style="cursor:pointer;touch-action:pan-y" viewBox="0 0 120 30" preserveAspectRatio="none" role="img" aria-label="גרף מדד המחירים לצרכן"><polyline></polyline></svg><div class="axis"><small id="a0"></small><small id="a1"></small></div></div>
+<h2>כמה שווה הכסף שלי?</h2>
+<p>המחשבון מראה כמה כסף צריך בחודש אחד כדי לקנות את מה שקנה הסכום בחודש אחר, לפי מדד המחירים לצרכן (ממוצע של כלל המוצרים והשירותים).</p>
+<div class="box calc">
+<label>היה לי סכום (₪)<input id="amt" type="number" value="5000" min="0"></label>
+<label>בחודש<select id="mo"></select></label>
+<label>להשוות לחודש<select id="to"></select></label>
+<output id="res" aria-live="polite"></output>
+<small>חישוב לפי חודש המדד. בחוזה ההצמדה היא לרוב ל„מדד הידוע” ביום התשלום, לכן בדקו את תנאי החוזה.</small>
+</div>
+<h2>מחשבון אינפלציה לאורך שנים</h2>
+<div class="box calc">
+<label>סכום בש״ח<input id="ia" type="number" value="10000" min="0"></label>
+<label>לפני כמה זמן<select id="iy"></select></label>
+<output id="ir" aria-live="polite"></output>
+<small>הערכה לפי השינוי השנתי במדד (מעוגל), מדצמבר של שנת ההתחלה עד נובמבר 2026. מקור: <a style="color:var(--acc)" href="https://www.supermarker.themarker.com/finance/ConsumerPriceIndex.aspx" target="_blank" rel="noopener">Supermarker</a>. לא לחישוב משפטי.</small>
+</div>
+<h2>העדכון הבא</h2>
+<p>מחיר הבנזין: 1 בינואר 2027. מדד דצמבר: 15 בינואר 2027.</p>
+<h2>מקורות</h2>
+<p><a style="color:var(--acc)" href="https://www.cbs.gov.il/he/mediarelease/Madad/DocLib/2026/410/10_26_410b.pdf" target="_blank" rel="noopener">הלמ״ס: מדד המחירים לצרכן, נובמבר 2026</a></p>
+<p><a style="color:var(--acc)" href="https://www.gov.il/he/pages/fuel-december-2026" target="_blank" rel="noopener">משרד האנרגיה: מחירי הדלק, דצמבר 2026</a></p>
+<p>נתוני הדירות, השכירות והבנייה הם מפרסומי הלמ״ס, כפי שדווחו באתרי חדשות.</p>
+</main>
+<script>
+const R=[["מדד המחירים לצרכן","נובמבר 2026","105.0 נק׳",1.4,"בחודש האחרון: ‎-0.2%"],
+["בנזין 95, שירות עצמי","דצמבר 2026","7.61 ₪",7,"לפני שנה: 7.11 ₪. בחודש האחרון: ירידה של 24 אג׳"],
+["מחירי דירות","ספטמבר–אוקטובר 2026","",-.7,"לעומת התקופה הקודמת: ‎+0.2%"],
+["שכר דירה, שוכרים חדשים","נובמבר 2026","",4.8,"בחידוש חוזה: ‎+2.6%"],
+["תשומות הבנייה","נובמבר 2026","104.8 נק׳",3.7,"בחודש האחרון: ‎+0.4%"]];
+const C=[103.6,103.6,103.3,103.5,103.9,105.1,104.8,104.8,105.1,105.8,105.3,105.2,105.0];
+const M=['נוב׳ 2025','דצמ׳ 2025','ינו׳ 2026','פבר׳ 2026','מרץ 2026','אפר׳ 2026','מאי 2026','יוני 2026','יולי 2026','אוג׳ 2026','ספט׳ 2026','אוק׳ 2026','נוב׳ 2026'];
+const $=id=>document.getElementById(id);
+const E=['דוגמה: סל קניות שעלה 1,000 ₪ לפני שנה עולה היום כ־1,014 ₪',
+'דוגמה: 50 ליטר עלו 355.50 ₪ לפני שנה, והיום 380.50 ₪',
+'דוגמה: דירה של 2,000,000 ₪ לפני שנה, לפי הממוצע, כ־1,986,000 ₪',
+'דוגמה לשוכרים חדשים: 5,000 ₪ לחודש לפני שנה, היום כ־5,240 ₪',
+'דוגמה: עלויות בנייה של 100,000 ₪ לפני שנה, היום כ־103,700 ₪'];
+function list(){$('list').innerHTML=R.map(([n,d,v,y,x])=>`<details><summary><span><b>${n}</b><small>${d}</small></span><span class="price">${v}</span><span class="chg ${y>0?'up':'down'}">${y>0?'▲ עלה':'▼ ירד'} ב־${Math.abs(y)}% לעומת השנה שעברה</span><small style="grid-column:1/-1">${E[R.findIndex(r=>r[0]===n)]}</small></summary><div class="more"><p>${x}</p></div></details>`).join('')}
+function graph(){const lo=Math.min(...C),hi=Math.max(...C),n=C.length-1;
+$('g').firstElementChild.setAttribute('points',C.map((v,i)=>i*120/n+','+(28-(v-lo)/(hi-lo||1)*26)).join(' '));
+$('ax').textContent=`ציר הערכים: ${lo.toFixed(1)} (תחתית) עד ${hi.toFixed(1)} (ראש) נקודות`;
+$('a0').textContent=`${M[0]}: ${C[0].toFixed(1)}`;$('a1').textContent=`${M[n]}: ${C[n].toFixed(1)}`;
+$('gt').textContent=`המדד הכללי, ${M[0]} עד ${M[n]}`}
+function months(){$('mo').length=$('to').length=0;M.forEach((m,i)=>{$('mo').add(new Option(m,i));$('to').add(new Option(m,i))});$('to').value=M.length-1}
+list();graph();months();
+const nf=n=>Math.round(n).toLocaleString('he-IL');
+function calc(){const a=+$('amt').value,f=$('mo').value,t=$('to').value,v=a*C[t]/C[f],d=Math.round(v)-Math.round(a),p=(C[t]/C[f]-1)*100;
+$('res').textContent=`מה שעלה ${nf(a)} ₪ ב${M[f]} עולה ${nf(v)} ₪ ב${M[t]}.\n${d?`הפרש: ${nf(Math.abs(d))} ₪ ${d>0?'יותר':'פחות'} (${Math.abs(p).toFixed(1)}%)`:'כמעט ללא שינוי'}`}
+$('amt').oninput=$('mo').onchange=$('to').onchange=calc;calc();
+$('g').onpointerdown=e=>{const b=$('g').getBoundingClientRect(),i=Math.max(0,Math.min(C.length-1,Math.round((e.clientX-b.left)/b.width*(C.length-1))));$('pt').textContent=`${M[i]}: ${C[i].toFixed(1)} נקודות`};
+const Y=[1.2,2.4,-.1,3.4,3.8,3.9,2.7,2.2,1.6,1.8,-.2,-1,-.2,.4,.8,.6,-.7,2.8,5.3,3,3.2,2.6];
+for(let y=2025;y>=2003;y--){const n=2026-y;$('iy').add(new Option(`${n==1?'שנה':n==2?'שנתיים':n+' שנים'} (מסוף ${y})`,y))}
+$('iy').value=2021;
+function inf(){const a=+$('ia').value,y=+$('iy').value,k=Y.slice(y-2003).reduce((f,c)=>f*(1+c/100),1.013),avg=(Math.pow(k,1/(2025-y+11/12))-1)*100;
+$('ir').textContent=`כדי לקנות היום את מה שקניתם אז ב־${nf(a)} ₪ צריך כ־${nf(a*k)} ₪.\n${nf(a)} ₪ היום שווים כמו כ־${nf(a/k)} ₪ של אז.\nסך עליית המחירים: ${((k-1)*100).toFixed(1)}% (כ־${avg.toFixed(1)}% בממוצע לשנה)`}
+$('ia').oninput=$('iy').onchange=inf;inf();
+
+const HM=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+async function get(id){const r=await fetch('/api/cbs?id='+id);if(!r.ok)throw new Error(r.status);
+const d=(await r.json()).month[0].date.slice().sort((a,b)=>a.year-b.year||a.month-b.month);if(!d.length)throw new Error('empty');return d}
+// אם בסיס המדד התחלף באמצע התקופה, משרשרים לאחור לפי השינוי החודשי
+function series(d){const out=[],n=d.length-1,base=d[n].currBase.baseDesc;
+for(let i=n;i>=0;i--)out[i]=d[i].currBase.baseDesc===base?d[i].currBase.value:out[i+1]/(1+d[i+1].percent/100);return out}
+function row(i,d,example){const x=d[d.length-1];R[i][1]=`${HM[x.month-1]} ${x.year}`;R[i][2]=x.currBase.value.toFixed(1)+' נק׳';R[i][3]=x.percentYear;
+R[i][4]=`בחודש האחרון: \u200e${x.percent>0?'+':''}${x.percent}%`;E[i]=example(x.percentYear)}
+async function load(){const res=await Promise.allSettled([get(120010),get(200010)]);
+if(res[0].status==='fulfilled'){const d=res[0].value;
+row(0,d,y=>`דוגמה: סל קניות שעלה 1,000 ₪ לפני שנה עולה היום כ־${nf(1000*(1+y/100))} ₪`);
+C.splice(0,C.length,...series(d));M.splice(0,M.length,...d.map(x=>`${HM[x.month-1]} ${x.year}`));graph();months();calc()}
+if(res[1].status==='fulfilled')row(4,res[1].value,y=>`דוגמה: עלויות בנייה של 100,000 ₪ לפני שנה, היום כ־${nf(100000*(1+y/100))} ₪`);
+list();
+$('st').textContent=res.every(r=>r.status==='fulfilled')?'הנתונים מהלמ״ס נטענו בהצלחה.':'לא הצלחנו לטעון את כל הנתונים מהלמ״ס, חלקם מוצגים כפי שהיו ב־24 בדצמבר 2026.'}
+load();
+</script>
+</body>
+</html>
